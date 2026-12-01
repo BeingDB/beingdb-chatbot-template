@@ -34,8 +34,11 @@ exact facts it came from.
 Each build takes about a minute. If the very first build failed because Pages wasn't set
 up yet, open **Actions**, pick the failed run and click **Re-run all jobs**.
 
-You can do all of this in GitHub's web editor. To try changes on your own
-computer first, see [Preview on your computer](#preview-on-your-computer).
+You can do all of this in GitHub's web editor; there is nothing to install.
+Every commit to `main` rebuilds and republishes the chatbot. If a fact or an
+example is wrong, the build fails with a message saying what to fix, and the
+live chatbot stays as it was. To try a change without publishing it, open a
+pull request: the Action builds and checks it but doesn't publish.
 
 ## Write your facts
 
@@ -113,23 +116,6 @@ chatbot needs a recent **Chrome or Edge on a laptop or desktop**. The first
 visit downloads the model (about 2 GB); the browser keeps it for later visits.
 Phones and some browsers can't run it yet. The page says so instead of failing.
 
-## Preview on your computer
-
-You need [Node.js](https://nodejs.org/) 22 or later and the `beingdb` command
-from the [BeingDB release](https://github.com/beingdb/beingdb/releases) whose
-version is in [`runtime/runtime.json`](runtime/runtime.json) (`beingdb.version`).
-Releases have ready-made binaries for Linux; see BeingDB's
-[installation guide](https://github.com/beingdb/beingdb/blob/main/docs/installation.md).
-
-```sh
-npm install
-npm run build    # compile the facts and check chatbot.json; BEINGDB=/path/to/beingdb if it isn't on your PATH
-npm run serve    # http://localhost:8010/
-```
-
-`npm run build` writes the finished site to `dist/site/`. Any static web host
-can serve that folder, not only GitHub Pages.
-
 ## What's in this repository
 
 ```
@@ -137,7 +123,7 @@ predicates/          your facts, one file per predicate
 chatbot.json         title, topic, suggestions and examples
 index.html, src/     the chat page (adapted from beingdb-webllm)
 runtime/             BeingDB compiled to WebAssembly (from beingdb-wasm)
-scripts/             build, check and preview
+scripts/             build and check the site (run by the GitHub Action)
 .github/workflows/   builds and publishes the site
 ```
 
