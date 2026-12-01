@@ -23,22 +23,51 @@ exact facts it came from.
 
 ## Make your own chatbot
 
-1. Click **Use this template** (top of this page) and create a repository.
-2. In your new repository, open **Settings → Pages** and set **Source** to
-   **GitHub Actions**.
-3. Put your facts in [`predicates/`](predicates/) (see [Write your facts](#write-your-facts)).
-4. Describe your chatbot in [`chatbot.json`](chatbot.json) (see [Describe your chatbot](#describe-your-chatbot)).
-5. Commit. The **Actions** tab shows the build. When it finishes, your chatbot is at
-   `https://<your-user-name>.github.io/<your-repository>/`.
+Everything happens on GitHub, in your web browser. There is nothing to install.
 
-Each build takes about a minute. If the very first build failed because Pages wasn't set
-up yet, open **Actions**, pick the failed run and click **Re-run all jobs**.
+### 1. Create your copy and publish the bookshop demo
 
-You can do all of this in GitHub's web editor; there is nothing to install.
-Every commit to `main` rebuilds and republishes the chatbot. If a fact or an
-example is wrong, the build fails with a message saying what to fix, and the
-live chatbot stays as it was. To try a change without publishing it, open a
-pull request: the Action builds and checks it but doesn't publish.
+1. At the top of this page, click **Use this template → Create a new repository**.
+   Choose your account as the owner, give it a name (for example `my-chatbot`),
+   keep it **Public** (GitHub Pages is free only for public repositories) and
+   click **Create repository**.
+2. In your new repository, open **Settings → Pages**. Under **Build and
+   deployment**, set **Source** to **GitHub Actions**.
+3. Open the **Actions** tab. GitHub already built your chatbot when it created
+   the repository, but couldn't publish it because Pages wasn't turned on yet
+   (the run shows a **Turn on GitHub Pages** warning). Click that run, then
+   **Re-run jobs → Re-run all jobs**.
+4. Wait about a minute for the run to turn green. Your chatbot is now live at
+
+   ```
+   https://<your-user-name>.github.io/<your-repository>/
+   ```
+
+   for example `https://jptmoore.github.io/my-chatbot/`. The link is also shown
+   in the finished run (under **deploy**) and at the top of **Settings → Pages**.
+
+Open it in Chrome or Edge on a laptop or desktop and click **Start the
+chatbot**. It answers questions about the sample bookshop.
+
+Tip: on your repository's main page, click the ⚙ next to **About** and tick
+**Use your GitHub Pages website**, so the link appears there too.
+
+### 2. Make it about your facts
+
+1. Replace the files in [`predicates/`](predicates/) with your own facts (see
+   [Write your facts](#write-your-facts)). To edit a file, open it and click ✏;
+   to add one, use **Add file → Create new file** in the `predicates/` folder.
+2. Edit [`chatbot.json`](chatbot.json): the title, topic, greeting, suggested
+   questions and worked examples (see [Describe your chatbot](#describe-your-chatbot)).
+3. Click **Commit changes**.
+
+Every commit rebuilds and republishes the chatbot in about a minute, at the
+same link. Reload the page to see the new version.
+
+If a fact or an example is wrong, the run in **Actions** turns red with a
+message saying what to fix, and the live chatbot stays as it was. To try a
+change without publishing it, open a pull request: the Action builds and checks
+it but doesn't publish.
 
 ## Write your facts
 
