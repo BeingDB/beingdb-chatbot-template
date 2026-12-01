@@ -31,8 +31,7 @@ exact facts it came from.
 5. Commit. The **Actions** tab shows the build. When it finishes, your chatbot is at
    `https://<your-user-name>.github.io/<your-repository>/`.
 
-The first build takes about 10 minutes because it builds BeingDB. Later builds
-take about a minute. If the very first build failed because Pages wasn't set
+Each build takes about a minute. If the very first build failed because Pages wasn't set
 up yet, open **Actions**, pick the failed run and click **Re-run all jobs**.
 
 You can do all of this in GitHub's web editor. To try changes on your own
@@ -116,9 +115,11 @@ Phones and some browsers can't run it yet. The page says so instead of failing.
 
 ## Preview on your computer
 
-You need [Node.js](https://nodejs.org/) 22 or later and the `beingdb` command,
-built from the BeingDB commit in [`runtime/runtime.json`](runtime/runtime.json)
-(see BeingDB's [installation guide](https://github.com/beingdb/beingdb/blob/main/docs/installation.md)).
+You need [Node.js](https://nodejs.org/) 22 or later and the `beingdb` command
+from the [BeingDB release](https://github.com/beingdb/beingdb/releases) whose
+version is in [`runtime/runtime.json`](runtime/runtime.json) (`beingdb.version`).
+Releases have ready-made binaries for Linux; see BeingDB's
+[installation guide](https://github.com/beingdb/beingdb/blob/main/docs/installation.md).
 
 ```sh
 npm install
@@ -153,7 +154,7 @@ the colours, edit the variables at the top of [`src/chat.css`](src/chat.css).
 
 To move to a newer BeingDB, copy `main.bc.wasm.js`, `main.bc.wasm.assets/` and
 `runtime.json` from beingdb-wasm's `prebuilt/` folder into `runtime/`. The
-GitHub Action builds the matching BeingDB.
+GitHub Action downloads the matching BeingDB release.
 
 ## License
 

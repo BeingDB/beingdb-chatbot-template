@@ -2,10 +2,9 @@
 #
 # One-time setting: Settings > Pages > Build and deployment > Source: "GitHub Actions".
 #
-# The facts are compiled with BeingDB, built here from the commit that the
-# BeingDB WASM runtime in runtime/ was built from (runtime/runtime.json), so the
-# two always match. The first run builds BeingDB (about 10 minutes); later runs
-# reuse it from the cache. Pull requests build and check only.
+# The facts are compiled with the `beingdb` release binary whose version is in
+# runtime/runtime.json, the BeingDB release the WASM runtime in runtime/ was
+# built from, so the two always match. Pull requests build and check only.
 name: Chatbot site (GitHub Pages)
 
 on:
@@ -24,49 +23,24 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
 
-      - name: Find the BeingDB commit the runtime was built from
-        id: beingdb
-        run: echo "commit=$(jq -r .beingdb.commit runtime/runtime.json)" >> "$GITHUB_OUTPUT"
-
-      - name: Restore BeingDB from the cache
-        id: cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.beingdb/bin
-          key: beingdb-${{ steps.beingdb.outputs.commit }}-ubuntu-24.04
-
-      - name: Check out BeingDB
-        if: steps.cache.outputs.cache-hit != 'true'
-        env:
-          COMMIT: ${{ steps.beingdb.outputs.commit }}
+      - name: Download BeingDB
         run: |
-          git init -q "$RUNNER_TEMP/beingdb"
-          git -C "$RUNNER_TEMP/beingdb" fetch -q --depth 1 https://github.com/beingdb/beingdb.git "$COMMIT"
-          git -C "$RUNNER_TEMP/beingdb" checkout -q FETCH_HEAD
-
-      - if: steps.cache.outputs.cache-hit != 'true'
-        uses: ocaml/setup-ocaml@v3
-        with:
-          ocaml-compiler: 5.4.0
-
-      - name: Build BeingDB
-        if: steps.cache.outputs.cache-hit != 'true'
-        working-directory: ${{ runner.temp }}/beingdb
-        env:
-          # setup-ocaml creates a local switch in the workspace, not in this directory.
-          OPAMSWITCH: ${{ github.workspace }}
-        run: |
-          opam install -y . --deps-only
-          opam exec -- dune build --release bin/main.exe
-          mkdir -p ~/.beingdb/bin
-          cp _build/default/bin/main.exe ~/.beingdb/bin/beingdb
-
-      - name: Install BeingDB's system libraries
-        run: sudo apt-get install -y --no-install-recommends libev4 libgmp10 libzstd1
+          version=$(jq -r '.beingdb.version // empty' runtime/runtime.json)
+          if [ -z "$version" ]; then
+            echo "::error::runtime/runtime.json has no beingdb.version; copy a newer runtime from beingdb-wasm's prebuilt/ folder"
+            exit 1
+          fi
+          name="beingdb-$version-linux-x86_64"
+          base="https://github.com/beingdb/beingdb/releases/download/v$version"
+          cd "$RUNNER_TEMP"
+          curl -fsSLO "$base/$name.tar.gz"
+          curl -fsSL "$base/SHA256SUMS" | grep " $name.tar.gz\$" | sha256sum -c -
+          tar -xzf "$name.tar.gz"
+          echo "BEINGDB=$RUNNER_TEMP/$name/beingdb" >> "$GITHUB_ENV"
 
       - uses: actions/setup-node@v7
         with:
@@ -75,7 +49,7 @@ jobs:
       - run: npm ci
 
       - name: Build the site (compile the facts, check chatbot.json)
-        run: BEINGDB=~/.beingdb/bin/beingdb npm run build
+        run: npm run build
 
       - if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/configure-pages@v6
